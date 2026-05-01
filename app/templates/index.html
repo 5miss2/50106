@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>婚庆订单管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>婚庆订单管理系统</h1>
+            <p>全流程线上化闭环管理，满足婚庆公司项目管理全部需求</p>
+        </header>
+        
+        <nav>
+            <ul>
+                <li><a href="#" class="nav-link active" data-section="dashboard">仪表盘</a></li>
+                <li><a href="#" class="nav-link" data-section="customers">客户档案</a></li>
+                <li><a href="#" class="nav-link" data-section="demands">需求记录</a></li>
+                <li><a href="#" class="nav-link" data-section="plans">方案报价</a></li>
+                <li><a href="#" class="nav-link" data-section="contracts">合同签订</a></li>
+                <li><a href="#" class="nav-link" data-section="tasks">任务分配</a></li>
+                <li><a href="#" class="nav-link" data-section="progress">进度跟踪</a></li>
+                <li><a href="#" class="nav-link" data-section="payments">尾款结算</a></li>
+            </ul>
+        </nav>
+        
+        <main>
+            <!-- 仪表盘 -->
+            <section id="dashboard" class="section active">
+                <h2>系统概览</h2>
+                <div class="dashboard-cards">
+                    <div class="dashboard-card">
+                        <h3>客户总数</h3>
+                        <div class="number" id="customer-count">0</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>进行中任务</h3>
+                        <div class="number" id="task-count">0</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>已签合同</h3>
+                        <div class="number" id="contract-count">0</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>总收入</h3>
+                        <div class="number" id="revenue-count">¥0</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 客户档案 -->
+            <section id="customers" class="section">
+                <h2>客户档案管理</h2>
+                <button class="btn btn-primary" onclick="openCustomerModal()">添加新客户</button>
+                <div class="table-container">
+                    <table id="customers-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>客户姓名</th>
+                                <th>联系电话</th>
+                                <th>邮箱</th>
+                                <th>婚礼日期</th>
+                                <th>预算</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- 需求记录 -->
+            <section id="demands" class="section">
+                <h2>需求记录管理</h2>
+                <button class="btn btn-primary" onclick="openDemandModal()">添加新需求</button>
+                <div class="table-container">
+                    <table id="demands-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>客户</th>
+                                <th>婚礼风格</th>
+                                <th>主题色彩</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- 方案报价 -->
+            <section id="plans" class="section">
+                <h2>方案报价管理</h2>
+                <button class="btn btn-primary" onclick="openPlanModal()">创建新方案</button>
+                <div class="table-container">
+                    <table id="plans-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>客户</th>
+                                <th>方案名称</th>
+                                <th>总价</th>
+                                <th>折扣</th>
+                                <th>最终价格</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- 合同签订 -->
+            <section id="contracts" class="section">
+                <h2>合同签订管理</h2>
+                <button class="btn btn-primary" onclick="openContractModal()">创建新合同</button>
+                <div class="table-container">
+                    <table id="contracts-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>合同编号</th>
+                                <th>客户</th>
+                                <th>签订日期</th>
+                                <th>总金额</th>
+                                <th>定金</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- 任务分配 -->
+            <section id="tasks" class="section">
+                <h2>任务分配管理</h2>
+                <button class="btn btn-primary" onclick="openTaskModal()">创建新任务</button>
+                <div class="table-container">
+                    <table id="tasks-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>任务名称</th>
+                                <th>客户</th>
+                                <th>负责人</th>
+                                <th>优先级</th>
+                                <th>截止日期</th>
+                                <th>进度</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- 进度跟踪 -->
+            <section id="progress" class="section">
+                <h2>进度跟踪管理</h2>
+                <button class="btn btn-primary" onclick="openProgressModal()">添加进度更新</button>
+                <div class="table-container">
+                    <table id="progress-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>任务</th>
+                                <th>更新日期</th>
+                                <th>进度</th>
+                                <th>状态</th>
+                                <th>更新人</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- 尾款结算 -->
+            <section id="payments" class="section">
+                <h2>尾款结算管理</h2>
+                <button class="btn btn-primary" onclick="openPaymentModal()">添加新支付</button>
+                <div class="table-container">
+                    <table id="payments-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>支付编号</th>
+                                <th>客户</th>
+                                <th>支付类型</th>
+                                <th>金额</th>
+                                <th>支付日期</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- 客户模态框 -->
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="customer-modal-title">添加新客户</h3>
+                <span class="close" onclick="closeModal('customer-modal')">&times;</span>
+            </div>
+            <form id="customer-form">
+                <input type="hidden" id="customer-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-name">客户姓名 *</label>
+                        <input type="text" id="customer-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customer-phone">联系电话 *</label>
+                        <input type="tel" id="customer-phone" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-email">邮箱</label>
+                        <input type="email" id="customer-email">
+                    </div>
+                    <div class="form-group">
+                        <label for="customer-wedding-date">婚礼日期</label>
+                        <input type="date" id="customer-wedding-date">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="customer-address">地址</label>
+                    <input type="text" id="customer-address">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-wedding-venue">婚礼场地</label>
+                        <input type="text" id="customer-wedding-venue">
+                    </div>
+                    <div class="form-group">
+                        <label for="customer-guest-count">预计人数</label>
+                        <input type="number" id="customer-guest-count" min="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-budget">预算 (¥)</label>
+                        <input type="number" id="customer-budget" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="customer-notes">备注</label>
+                    <textarea id="customer-notes"></textarea>
+                </div>
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('customer-modal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 需求模态框 -->
+    <div id="demand-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="demand-modal-title">添加新需求</h3>
+                <span class="close" onclick="closeModal('demand-modal')">&times;</span>
+            </div>
+            <form id="demand-form">
+                <input type="hidden" id="demand-id">
+                <div class="form-group">
+                    <label for="demand-customer">选择客户 *</label>
+                    <select id="demand-customer" required>
+                        <option value="">请选择客户</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="demand-style">婚礼风格</label>
+                        <input type="text" id="demand-style" placeholder="如：浪漫、简约、传统等">
+                    </div>
+                    <div class="form-group">
+                        <label for="demand-color">主题色彩</label>
+                        <input type="text" id="demand-color" placeholder="如：粉色、金色、白色等">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="demand-ceremony">仪式地点</label>
+                        <input type="text" id="demand-ceremony">
+                    </div>
+                    <div class="form-group">
+                        <label for="demand-reception">婚宴地点</label>
+                        <input type="text" id="demand-reception">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="demand-photography">摄影风格</label>
+                    <input type="text" id="demand-photography">
+                </div>
+                <div class="form-group">
+                    <label for="demand-music">音乐偏好</label>
+                    <textarea id="demand-music"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="demand-catering">餐饮要求</label>
+                    <textarea id="demand-catering"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="demand-special">特殊要求</label>
+                    <textarea id="demand-special"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="demand-status">状态</label>
+                    <select id="demand-status">
+                        <option value="pending">待处理</option>
+                        <option value="active">处理中</option>
+                        <option value="completed">已完成</option>
+                    </select>
+                </div>
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('demand-modal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 方案模态框 -->
+    <div id="plan-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="plan-modal-title">创建新方案</h3>
+                <span class="close" onclick="closeModal('plan-modal')">&times;</span>
+            </div>
+            <form id="plan-form">
+                <input type="hidden" id="plan-id">
+                <div class="form-group">
+                    <label for="plan-customer">选择客户 *</label>
+                    <select id="plan-customer" required>
+                        <option value="">请选择客户</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="plan-name">方案名称 *</label>
+                    <input type="text" id="plan-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="plan-description">方案描述</label>
+                    <textarea id="plan-description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="plan-ceremony">仪式详情</label>
+                    <textarea id="plan-ceremony"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="plan-reception">婚宴详情</label>
+                    <textarea id="plan-reception"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="plan-photography">摄影服务</label>
+                    <textarea id="plan-photography"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="plan-music">音乐服务</label>
+                    <textarea id="plan-music"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="plan-catering">餐饮服务</label>
+                    <textarea id="plan-catering"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="plan-decoration">装饰布置</label>
+                    <textarea id="plan-decoration"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="plan-transportation">交通服务</label>
+                    <textarea id="plan-transportation"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="plan-other">其他服务</label>
+                    <textarea id="plan-other"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="plan-total-price">总价 (¥) *</label>
+                        <input type="number" id="plan-total-price" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="plan-discount">折扣 (¥)</label>
+                        <input type="number" id="plan-discount" min="0" step="0.01" value="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="plan-status">状态</label>
+                    <select id="plan-status">
+                        <option value="draft">草稿</option>
+                        <option value="submitted">已提交</option>
+                        <option value="approved">已确认</option>
+                        <option value="rejected">已拒绝</option>
+                    </select>
+                </div>
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('plan-modal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 合同模态框 -->
+    <div id="contract-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="contract-modal-title">创建新合同</h3>
+                <span class="close" onclick="closeModal('contract-modal')">&times;</span>
+            </div>
+            <form id="contract-form">
+                <input type="hidden" id="contract-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contract-customer">选择客户 *</label>
+                        <select id="contract-customer" required>
+                            <option value="">请选择客户</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="contract-plan">关联方案</label>
+                        <select id="contract-plan">
+                            <option value="">请选择方案</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contract-number">合同编号 *</label>
+                        <input type="text" id="contract-number" required placeholder="如：HT2024001">
+                    </div>
+                    <div class="form-group">
+                        <label for="contract-signing-date">签订日期</label>
+                        <input type="date" id="contract-signing-date">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contract-start-date">服务开始日期</label>
+                        <input type="date" id="contract-start-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="contract-end-date">服务结束日期</label>
+                        <input type="date" id="contract-end-date">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contract-total-amount">总金额 (¥) *</label>
+                        <input type="number" id="contract-total-amount" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contract-deposit">定金金额 (¥)</label>
+                        <input type="number" id="contract-deposit" min="0" step="0.01" value="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="contract-payment-terms">付款条款</label>
+                    <textarea id="contract-payment-terms"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="contract-terms">合同条款</label>
+                    <textarea id="contract-terms"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="contract-agreements">特殊约定</label>
+                    <textarea id="contract-agreements"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contract-customer-signature">客户签字</label>
+                        <select id="contract-customer-signature">
+                            <option value="false">未签字</option>
+                            <option value="true">已签字</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="contract-company-signature">公司签字</label>
+                        <select id="contract-company-signature">
+                            <option value="false">未签字</option>
+                            <option value="true">已签字</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="contract-status">状态</label>
+                    <select id="contract-status">
+                        <option value="draft">草稿</option>
+                        <option value="pending">待签署</option>
+                        <option value="signed">已签署</option>
+                        <option value="active">执行中</option>
+                        <option value="completed">已完成</option>
+                        <option value="terminated">已终止</option>
+                    </select>
+                </div>
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('contract-modal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 任务模态框 -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="task-modal-title">创建新任务</h3>
+                <span class="close" onclick="closeModal('task-modal')">&times;</span>
+            </div>
+            <form id="task-form">
+                <input type="hidden" id="task-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-customer">选择客户 *</label>
+                        <select id="task-customer" required>
+                            <option value="">请选择客户</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-contract">关联合同</label>
+                        <select id="task-contract">
+                            <option value="">请选择合同</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="task-name">任务名称 *</label>
+                    <input type="text" id="task-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="task-description">任务描述</label>
+                    <textarea id="task-description"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-assigned">负责人</label>
+                        <input type="text" id="task-assigned">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-priority">优先级</label>
+                        <select id="task-priority">
+                            <option value="low">低</option>
+                            <option value="medium" selected>中</option>
+                            <option value="high">高</option>
+                            <option value="urgent">紧急</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-start-date">开始日期</label>
+                        <input type="date" id="task-start-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-due-date">截止日期</label>
+                        <input type="date" id="task-due-date">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-progress">进度 (%)</label>
+                        <input type="number" id="task-progress" min="0" max="100" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-status">状态</label>
+                        <select id="task-status">
+                            <option value="pending">待开始</option>
+                            <option value="in_progress">进行中</option>
+                            <option value="completed">已完成</option>
+                            <option value="cancelled">已取消</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="task-notes">备注</label>
+                    <textarea id="task-notes"></textarea>
+                </div>
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('task-modal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 进度模态框 -->
+    <div id="progress-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="progress-modal-title">添加进度更新</h3>
+                <span class="close" onclick="closeModal('progress-modal')">&times;</span>
+            </div>
+            <form id="progress-form">
+                <input type="hidden" id="progress-id">
+                <div class="form-group">
+                    <label for="progress-task">选择任务 *</label>
+                    <select id="progress-task" required>
+                        <option value="">请选择任务</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="progress-percentage">进度 (%) *</label>
+                        <input type="number" id="progress-percentage" min="0" max="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="progress-status">状态</label>
+                        <select id="progress-status">
+                            <option value="pending">待开始</option>
+                            <option value="in_progress">进行中</option>
+                            <option value="completed">已完成</option>
+                            <option value="blocked">受阻</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="progress-description">进度描述</label>
+                    <textarea id="progress-description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="progress-issues">遇到的问题</label>
+                    <textarea id="progress-issues"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="progress-solutions">解决方案</label>
+                    <textarea id="progress-solutions"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="progress-next">下一步计划</label>
+                    <textarea id="progress-next"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="progress-updated">更新人</label>
+                    <input type="text" id="progress-updated">
+                </div>
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('progress-modal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 支付模态框 -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="payment-modal-title">添加新支付</h3>
+                <span class="close" onclick="closeModal('payment-modal')">&times;</span>
+            </div>
+            <form id="payment-form">
+                <input type="hidden" id="payment-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="payment-customer">选择客户 *</label>
+                        <select id="payment-customer" required>
+                            <option value="">请选择客户</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-contract">关联合同</label>
+                        <select id="payment-contract">
+                            <option value="">请选择合同</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="payment-number">支付编号 *</label>
+                        <input type="text" id="payment-number" required placeholder="如：PAY2024001">
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-type">支付类型</label>
+                        <select id="payment-type">
+                            <option value="deposit">定金</option>
+                            <option value="installment">分期款</option>
+                            <option value="balance">尾款</option>
+                            <option value="refund">退款</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="payment-amount">金额 (¥) *</label>
+                        <input type="number" id="payment-amount" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-date">支付日期</label>
+                        <input type="date" id="payment-date">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="payment-method">支付方式</label>
+                        <select id="payment-method">
+                            <option value="cash">现金</option>
+                            <option value="bank">银行转账</option>
+                            <option value="wechat">微信支付</option>
+                            <option value="alipay">支付宝</option>
+                            <option value="card">刷卡</option>
+                            <option value="check">支票</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-reference">参考编号</label>
+                        <input type="text" id="payment-reference">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="payment-description">描述</label>
+                    <textarea id="payment-description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="payment-status">状态</label>
+                    <select id="payment-status">
+                        <option value="pending">待支付</option>
+                        <option value="paid">已支付</option>
+                        <option value="refunded">已退款</option>
+                        <option value="cancelled">已取消</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="payment-notes">备注</label>
+                    <textarea id="payment-notes"></textarea>
+                </div>
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('payment-modal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
