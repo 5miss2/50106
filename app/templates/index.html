@@ -20,8 +20,10 @@
                 <li><a href="#" class="nav-link" data-section="demands">需求记录</a></li>
                 <li><a href="#" class="nav-link" data-section="plans">方案报价</a></li>
                 <li><a href="#" class="nav-link" data-section="contracts">合同签订</a></li>
+                <li><a href="#" class="nav-link" data-section="milestones">里程碑管理</a></li>
                 <li><a href="#" class="nav-link" data-section="tasks">任务分配</a></li>
                 <li><a href="#" class="nav-link" data-section="progress">进度跟踪</a></li>
+                <li><a href="#" class="nav-link" data-section="communications">通信记录</a></li>
                 <li><a href="#" class="nav-link" data-section="payments">尾款结算</a></li>
             </ul>
         </nav>
@@ -46,6 +48,50 @@
                     <div class="dashboard-card">
                         <h3>总收入</h3>
                         <div class="number" id="revenue-count">¥0</div>
+                    </div>
+                </div>
+                
+                <div class="progress-summary">
+                    <h3>进度统计</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">总任务数：</span>
+                            <span class="stat-value" id="total-tasks">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">已完成：</span>
+                            <span class="stat-value" id="completed-tasks">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">进行中：</span>
+                            <span class="stat-value" id="in-progress-tasks">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">待开始：</span>
+                            <span class="stat-value" id="pending-tasks">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">平均进度：</span>
+                            <span class="stat-value" id="avg-progress">0%</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">逾期任务：</span>
+                            <span class="stat-value" id="overdue-tasks">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="risk-alerts" id="risk-alerts-section">
+                    <h3>风险预警</h3>
+                    <div id="risk-alerts-content">
+                        <p class="no-risks">暂无风险预警</p>
+                    </div>
+                </div>
+                
+                <div class="upcoming-milestones" id="upcoming-milestones-section">
+                    <h3>即将到来的里程碑</h3>
+                    <div id="upcoming-milestones-content">
+                        <p class="no-milestones">暂无即将到来的里程碑</p>
                     </div>
                 </div>
             </section>
@@ -143,9 +189,74 @@
                 </div>
             </section>
             
+            <!-- 里程碑管理 -->
+            <section id="milestones" class="section">
+                <h2>里程碑管理</h2>
+                <div class="filter-section">
+                    <div class="form-group inline-filter">
+                        <label for="milestone-customer-filter">按客户筛选：</label>
+                        <select id="milestone-customer-filter" onchange="filterMilestones()">
+                            <option value="">全部客户</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="openMilestoneModal()">创建新里程碑</button>
+                
+                <div class="milestone-timeline" id="milestone-timeline">
+                    <div class="loading">加载中...</div>
+                </div>
+                
+                <div class="table-container" style="margin-top: 30px;">
+                    <table id="milestones-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>里程碑名称</th>
+                                <th>客户</th>
+                                <th>阶段</th>
+                                <th>目标日期</th>
+                                <th>重要性</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
             <!-- 任务分配 -->
             <section id="tasks" class="section">
                 <h2>任务分配管理</h2>
+                <div class="filter-section">
+                    <div class="form-group inline-filter">
+                        <label for="task-customer-filter">按客户筛选：</label>
+                        <select id="task-customer-filter" onchange="filterTasks()">
+                            <option value="">全部客户</option>
+                        </select>
+                    </div>
+                    <div class="form-group inline-filter">
+                        <label for="task-status-filter">按状态筛选：</label>
+                        <select id="task-status-filter" onchange="filterTasks()">
+                            <option value="">全部状态</option>
+                            <option value="pending">待开始</option>
+                            <option value="in_progress">进行中</option>
+                            <option value="completed">已完成</option>
+                            <option value="cancelled">已取消</option>
+                        </select>
+                    </div>
+                    <div class="form-group inline-filter">
+                        <label for="task-priority-filter">按优先级筛选：</label>
+                        <select id="task-priority-filter" onchange="filterTasks()">
+                            <option value="">全部优先级</option>
+                            <option value="low">低</option>
+                            <option value="medium">中</option>
+                            <option value="high">高</option>
+                            <option value="urgent">紧急</option>
+                        </select>
+                    </div>
+                </div>
                 <button class="btn btn-primary" onclick="openTaskModal()">创建新任务</button>
                 <div class="table-container">
                     <table id="tasks-table">
@@ -154,6 +265,7 @@
                                 <th>ID</th>
                                 <th>任务名称</th>
                                 <th>客户</th>
+                                <th>里程碑</th>
                                 <th>负责人</th>
                                 <th>优先级</th>
                                 <th>截止日期</th>
@@ -171,17 +283,97 @@
             <!-- 进度跟踪 -->
             <section id="progress" class="section">
                 <h2>进度跟踪管理</h2>
+                
+                <div class="progress-overview">
+                    <h3>进度概览</h3>
+                    <div class="gantt-chart-container" id="gantt-chart-container">
+                        <div class="loading">加载中...</div>
+                    </div>
+                </div>
+                
                 <button class="btn btn-primary" onclick="openProgressModal()">添加进度更新</button>
+                
+                <div class="progress-detail-section">
+                    <h3>进度更新记录</h3>
+                    <div class="filter-section">
+                        <div class="form-group inline-filter">
+                            <label for="progress-task-filter">按任务筛选：</label>
+                            <select id="progress-task-filter" onchange="filterProgressByTask()">
+                                <option value="">全部任务</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="progress-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>任务</th>
+                                    <th>更新日期</th>
+                                    <th>进度</th>
+                                    <th>状态</th>
+                                    <th>已完成工作</th>
+                                    <th>遇到的问题</th>
+                                    <th>解决方案</th>
+                                    <th>更新人</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="task-progress-detail">
+                    <h3>任务进度详情</h3>
+                    <div class="form-group inline-filter">
+                        <label for="task-detail-select">选择任务查看详情：</label>
+                        <select id="task-detail-select" onchange="showTaskProgressDetail()">
+                            <option value="">请选择任务</option>
+                        </select>
+                    </div>
+                    <div id="task-progress-detail-content">
+                        <p class="no-task-selected">请选择一个任务查看详细进度</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 通信记录 -->
+            <section id="communications" class="section">
+                <h2>通信记录管理</h2>
+                <div class="filter-section">
+                    <div class="form-group inline-filter">
+                        <label for="comm-customer-filter">按客户筛选：</label>
+                        <select id="comm-customer-filter" onchange="filterCommunications()">
+                            <option value="">全部客户</option>
+                        </select>
+                    </div>
+                    <div class="form-group inline-filter">
+                        <label for="comm-type-filter">按类型筛选：</label>
+                        <select id="comm-type-filter" onchange="filterCommunications()">
+                            <option value="">全部类型</option>
+                            <option value="phone">电话</option>
+                            <option value="email">邮件</option>
+                            <option value="meeting">会议</option>
+                            <option value="chat">即时聊天</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="openCommunicationModal()">添加通信记录</button>
                 <div class="table-container">
-                    <table id="progress-table">
+                    <table id="communications-table">
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>任务</th>
-                                <th>更新日期</th>
-                                <th>进度</th>
-                                <th>状态</th>
-                                <th>更新人</th>
+                                <th>客户</th>
+                                <th>类型</th>
+                                <th>主题</th>
+                                <th>发送方</th>
+                                <th>接收方</th>
+                                <th>通信时间</th>
+                                <th>重要</th>
                                 <th>操作</th>
                             </tr>
                         </thead>
@@ -527,6 +719,102 @@
         </div>
     </div>
     
+    <!-- 里程碑模态框 -->
+    <div id="milestone-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="milestone-modal-title">创建新里程碑</h3>
+                <span class="close" onclick="closeModal('milestone-modal')">&times;</span>
+            </div>
+            <form id="milestone-form">
+                <input type="hidden" id="milestone-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="milestone-customer">选择客户 *</label>
+                        <select id="milestone-customer" required>
+                            <option value="">请选择客户</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="milestone-contract">关联合同</label>
+                        <select id="milestone-contract">
+                            <option value="">请选择合同</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="milestone-name">里程碑名称 *</label>
+                    <input type="text" id="milestone-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="milestone-description">描述</label>
+                    <textarea id="milestone-description"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="milestone-stage">阶段</label>
+                        <select id="milestone-stage">
+                            <option value="">请选择阶段</option>
+                            <option value="pre_wedding">婚礼前期</option>
+                            <option value="wedding_day">婚礼当天</option>
+                            <option value="post_wedding">婚礼后期</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="milestone-importance">重要性</label>
+                        <select id="milestone-importance">
+                            <option value="low">低</option>
+                            <option value="medium" selected>中</option>
+                            <option value="high">高</option>
+                            <option value="critical">关键</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="milestone-target-date">目标日期</label>
+                        <input type="date" id="milestone-target-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="milestone-date">里程碑日期</label>
+                        <input type="date" id="milestone-date">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="milestone-reminder">启用提醒</label>
+                        <select id="milestone-reminder">
+                            <option value="true">是</option>
+                            <option value="false">否</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="milestone-reminder-days">提前提醒天数</label>
+                        <input type="number" id="milestone-reminder-days" min="0" value="3">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="milestone-status">状态</label>
+                    <select id="milestone-status">
+                        <option value="pending">待开始</option>
+                        <option value="in_progress">进行中</option>
+                        <option value="completed">已完成</option>
+                        <option value="delayed">延迟</option>
+                        <option value="cancelled">已取消</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="milestone-notes">备注</label>
+                    <textarea id="milestone-notes"></textarea>
+                </div>
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('milestone-modal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
     <!-- 任务模态框 -->
     <div id="task-modal" class="modal">
         <div class="modal-content">
@@ -551,6 +839,12 @@
                     </div>
                 </div>
                 <div class="form-group">
+                    <label for="task-milestone">关联里程碑</label>
+                    <select id="task-milestone">
+                        <option value="">请选择里程碑</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label for="task-name">任务名称 *</label>
                     <input type="text" id="task-name" required>
                 </div>
@@ -560,9 +854,28 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
+                        <label for="task-category">任务分类</label>
+                        <select id="task-category">
+                            <option value="">请选择分类</option>
+                            <option value="ceremony">仪式准备</option>
+                            <option value="reception">婚宴准备</option>
+                            <option value="photography">摄影摄像</option>
+                            <option value="decoration">装饰布置</option>
+                            <option value="catering">餐饮安排</option>
+                            <option value="transportation">交通安排</option>
+                            <option value="music">音乐娱乐</option>
+                            <option value="clothing">服装造型</option>
+                            <option value="stationery">文具设计</option>
+                            <option value="legal">法律文件</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label for="task-assigned">负责人</label>
                         <input type="text" id="task-assigned">
                     </div>
+                </div>
+                <div class="form-row">
                     <div class="form-group">
                         <label for="task-priority">优先级</label>
                         <select id="task-priority">
@@ -585,6 +898,16 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
+                        <label for="task-estimated-cost">预估成本 (¥)</label>
+                        <input type="number" id="task-estimated-cost" min="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-actual-cost">实际成本 (¥)</label>
+                        <input type="number" id="task-actual-cost" min="0" step="0.01" value="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
                         <label for="task-progress">进度 (%)</label>
                         <input type="number" id="task-progress" min="0" max="100" value="0">
                     </div>
@@ -597,6 +920,10 @@
                             <option value="cancelled">已取消</option>
                         </select>
                     </div>
+                </div>
+                <div class="form-group">
+                    <label for="task-dependencies">依赖任务</label>
+                    <input type="text" id="task-dependencies" placeholder="输入依赖的任务ID，用逗号分隔">
                 </div>
                 <div class="form-group">
                     <label for="task-notes">备注</label>
@@ -645,6 +972,10 @@
                     <textarea id="progress-description"></textarea>
                 </div>
                 <div class="form-group">
+                    <label for="progress-work-done">已完成工作</label>
+                    <textarea id="progress-work-done"></textarea>
+                </div>
+                <div class="form-group">
                     <label for="progress-issues">遇到的问题</label>
                     <textarea id="progress-issues"></textarea>
                 </div>
@@ -653,15 +984,143 @@
                     <textarea id="progress-solutions"></textarea>
                 </div>
                 <div class="form-group">
+                    <label for="progress-risks">潜在风险</label>
+                    <textarea id="progress-risks"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="progress-mitigation">缓解措施</label>
+                    <textarea id="progress-mitigation"></textarea>
+                </div>
+                <div class="form-group">
                     <label for="progress-next">下一步计划</label>
                     <textarea id="progress-next"></textarea>
                 </div>
                 <div class="form-group">
-                    <label for="progress-updated">更新人</label>
-                    <input type="text" id="progress-updated">
+                    <label for="progress-resources">使用的资源</label>
+                    <textarea id="progress-resources"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="progress-time-spent">耗时 (小时)</label>
+                        <input type="number" id="progress-time-spent" min="0" step="0.5" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="progress-cost">产生费用 (¥)</label>
+                        <input type="number" id="progress-cost" min="0" step="0.01" value="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="progress-updated">更新人</label>
+                        <input type="text" id="progress-updated">
+                    </div>
+                    <div class="form-group">
+                        <label for="progress-verified">验证人</label>
+                        <input type="text" id="progress-verified">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="progress-verification-date">验证日期</label>
+                    <input type="date" id="progress-verification-date">
                 </div>
                 <div style="text-align: right;">
                     <button type="button" class="btn btn-secondary" onclick="closeModal('progress-modal')">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 通信记录模态框 -->
+    <div id="communication-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="communication-modal-title">添加通信记录</h3>
+                <span class="close" onclick="closeModal('communication-modal')">&times;</span>
+            </div>
+            <form id="communication-form">
+                <input type="hidden" id="communication-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="communication-customer">选择客户 *</label>
+                        <select id="communication-customer" required>
+                            <option value="">请选择客户</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="communication-task">关联任务</label>
+                        <select id="communication-task">
+                            <option value="">请选择任务</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="communication-contract">关联合同</label>
+                    <select id="communication-contract">
+                        <option value="">请选择合同</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="communication-type">通信类型</label>
+                        <select id="communication-type">
+                            <option value="phone">电话</option>
+                            <option value="email">邮件</option>
+                            <option value="meeting">会议</option>
+                            <option value="chat">即时聊天</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="communication-subject">主题</label>
+                        <input type="text" id="communication-subject">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="communication-content">通信内容</label>
+                    <textarea id="communication-content"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="communication-sender">发送方</label>
+                        <input type="text" id="communication-sender">
+                    </div>
+                    <div class="form-group">
+                        <label for="communication-receiver">接收方</label>
+                        <input type="text" id="communication-receiver">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="communication-date">通信时间</label>
+                        <input type="datetime-local" id="communication-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="communication-important">重要标记</label>
+                        <select id="communication-important">
+                            <option value="false">否</option>
+                            <option value="true">是</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="communication-attachments">附件</label>
+                    <input type="text" id="communication-attachments" placeholder="描述附件内容">
+                </div>
+                <div class="form-group">
+                    <label for="communication-changes">相关变更</label>
+                    <textarea id="communication-changes"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="communication-follow-up">下次跟进时间</label>
+                    <input type="datetime-local" id="communication-follow-up">
+                </div>
+                <div class="form-group">
+                    <label for="communication-notes">备注</label>
+                    <textarea id="communication-notes"></textarea>
+                </div>
+                <div style="text-align: right;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('communication-modal')">取消</button>
                     <button type="submit" class="btn btn-primary">保存</button>
                 </div>
             </form>

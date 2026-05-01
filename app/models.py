@@ -93,8 +93,10 @@ class Task(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
     contract_id = db.Column(db.Integer, db.ForeignKey('contract.id'))
+    milestone_id = db.Column(db.Integer, db.ForeignKey('milestone.id'))
     task_name = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text)
+    category = db.Column(db.String(50))
     assigned_to = db.Column(db.String(100))
     priority = db.Column(db.String(20), default='medium')
     start_date = db.Column(db.Date)
@@ -102,15 +104,68 @@ class Task(db.Model):
     completed_date = db.Column(db.Date)
     status = db.Column(db.String(20), default='pending')
     progress = db.Column(db.Integer, default=0)
+    estimated_cost = db.Column(db.Float, default=0)
+    actual_cost = db.Column(db.Float, default=0)
+    dependencies = db.Column(db.Text)
     notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     contract = db.relationship('Contract', backref='tasks', lazy=True)
+    milestone = db.relationship('Milestone', backref='tasks', lazy=True)
     progress_updates = db.relationship('Progress', backref='task', lazy=True)
+    communications = db.relationship('Communication', backref='task', lazy=True)
     
     def __repr__(self):
         return f'<Task {self.task_name}>'
+
+class Milestone(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
+    contract_id = db.Column(db.Integer, db.ForeignKey('contract.id'))
+    milestone_name = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text)
+    stage = db.Column(db.String(50))
+    milestone_date = db.Column(db.Date)
+    target_date = db.Column(db.Date)
+    completed_date = db.Column(db.Date)
+    status = db.Column(db.String(20), default='pending')
+    importance = db.Column(db.String(20), default='medium')
+    is_reminder_enabled = db.Column(db.Boolean, default=True)
+    reminder_days_before = db.Column(db.Integer, default=3)
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    customer = db.relationship('Customer', backref='milestones', lazy=True)
+    contract = db.relationship('Contract', backref='milestones', lazy=True)
+    
+    def __repr__(self):
+        return f'<Milestone {self.milestone_name}>'
+
+class Communication(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
+    task_id = db.Column(db.Integer, db.ForeignKey('task.id'))
+    contract_id = db.Column(db.Integer, db.ForeignKey('contract.id'))
+    communication_type = db.Column(db.String(50))
+    subject = db.Column(db.String(200))
+    content = db.Column(db.Text)
+    sender = db.Column(db.String(100))
+    receiver = db.Column(db.String(100))
+    communication_date = db.Column(db.DateTime, default=datetime.utcnow)
+    is_important = db.Column(db.Boolean, default=False)
+    attachments = db.Column(db.Text)
+    related_changes = db.Column(db.Text)
+    next_follow_up = db.Column(db.DateTime)
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    customer = db.relationship('Customer', backref='communications', lazy=True)
+    contract = db.relationship('Contract', backref='communications', lazy=True)
+    
+    def __repr__(self):
+        return f'<Communication {self.subject}>'
 
 class Progress(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -119,10 +174,18 @@ class Progress(db.Model):
     progress_percentage = db.Column(db.Integer, nullable=False)
     status = db.Column(db.String(20))
     description = db.Column(db.Text)
+    work_done = db.Column(db.Text)
     issues_encountered = db.Column(db.Text)
     solutions = db.Column(db.Text)
+    risks = db.Column(db.Text)
+    mitigation_measures = db.Column(db.Text)
     next_steps = db.Column(db.Text)
+    resources_used = db.Column(db.Text)
+    time_spent_hours = db.Column(db.Float, default=0)
+    cost_incurred = db.Column(db.Float, default=0)
     updated_by = db.Column(db.String(100))
+    verified_by = db.Column(db.String(100))
+    verification_date = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     def __repr__(self):

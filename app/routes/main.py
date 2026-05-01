@@ -1,7 +1,7 @@
-from datetime import datetime
-from flask import Blueprint, request, jsonify, render_template, redirect, url_for
+from datetime import datetime, timedelta
+from flask import Blueprint, request, jsonify, render_template
 from app import db
-from app.models import Customer, Demand, Plan, Contract, Task, Progress, Payment
+from app.models import Customer, Demand, Plan, Contract, Task, Progress, Payment, Milestone, Communication
 
 main = Blueprint('main', __name__)
 
@@ -329,12 +329,63 @@ def get_tasks():
         'id': t.id,
         'customer_id': t.customer_id,
         'customer_name': t.customer.name if t.customer else None,
+        'contract_id': t.contract_id,
+        'milestone_id': t.milestone_id,
+        'task_name': t.task_name,
+        'description': t.description,
+        'category': t.category,
+        'assigned_to': t.assigned_to,
+        'priority': t.priority,
+        'start_date': t.start_date.isoformat() if t.start_date else None,
+        'due_date': t.due_date.isoformat() if t.due_date else None,
+        'completed_date': t.completed_date.isoformat() if t.completed_date else None,
+        'status': t.status,
+        'progress': t.progress,
+        'estimated_cost': t.estimated_cost,
+        'actual_cost': t.actual_cost,
+        'dependencies': t.dependencies,
+        'notes': t.notes
+    } for t in tasks])
+
+@main.route('/api/tasks/filter', methods=['GET'])
+def filter_tasks():
+    customer_id = request.args.get('customer_id')
+    contract_id = request.args.get('contract_id')
+    milestone_id = request.args.get('milestone_id')
+    status = request.args.get('status')
+    priority = request.args.get('priority')
+    assigned_to = request.args.get('assigned_to')
+    category = request.args.get('category')
+    
+    query = Task.query
+    
+    if customer_id:
+        query = query.filter_by(customer_id=int(customer_id))
+    if contract_id:
+        query = query.filter_by(contract_id=int(contract_id))
+    if milestone_id:
+        query = query.filter_by(milestone_id=int(milestone_id))
+    if status:
+        query = query.filter_by(status=status)
+    if priority:
+        query = query.filter_by(priority=priority)
+    if assigned_to:
+        query = query.filter_by(assigned_to=assigned_to)
+    if category:
+        query = query.filter_by(category=category)
+    
+    tasks = query.all()
+    return jsonify([{
+        'id': t.id,
+        'customer_id': t.customer_id,
+        'customer_name': t.customer.name if t.customer else None,
         'task_name': t.task_name,
         'assigned_to': t.assigned_to,
         'priority': t.priority,
         'status': t.status,
         'progress': t.progress,
-        'due_date': t.due_date.isoformat() if t.due_date else None
+        'due_date': t.due_date.isoformat() if t.due_date else None,
+        'category': t.category
     } for t in tasks])
 
 @main.route('/api/tasks', methods=['POST'])
@@ -343,14 +394,19 @@ def create_task():
     task = Task(
         customer_id=data.get('customer_id'),
         contract_id=data.get('contract_id'),
+        milestone_id=data.get('milestone_id'),
         task_name=data.get('task_name'),
         description=data.get('description'),
+        category=data.get('category'),
         assigned_to=data.get('assigned_to'),
         priority=data.get('priority', 'medium'),
         start_date=datetime.strptime(data.get('start_date'), '%Y-%m-%d').date() if data.get('start_date') else None,
         due_date=datetime.strptime(data.get('due_date'), '%Y-%m-%d').date() if data.get('due_date') else None,
         status=data.get('status', 'pending'),
         progress=data.get('progress', 0),
+        estimated_cost=data.get('estimated_cost', 0),
+        actual_cost=data.get('actual_cost', 0),
+        dependencies=data.get('dependencies'),
         notes=data.get('notes')
     )
     db.session.add(task)
@@ -364,8 +420,10 @@ def get_task(id):
         'id': task.id,
         'customer_id': task.customer_id,
         'contract_id': task.contract_id,
+        'milestone_id': task.milestone_id,
         'task_name': task.task_name,
         'description': task.description,
+        'category': task.category,
         'assigned_to': task.assigned_to,
         'priority': task.priority,
         'start_date': task.start_date.isoformat() if task.start_date else None,
@@ -373,6 +431,9 @@ def get_task(id):
         'completed_date': task.completed_date.isoformat() if task.completed_date else None,
         'status': task.status,
         'progress': task.progress,
+        'estimated_cost': task.estimated_cost,
+        'actual_cost': task.actual_cost,
+        'dependencies': task.dependencies,
         'notes': task.notes
     })
 
@@ -383,8 +444,11 @@ def update_task(id):
     
     task.task_name = data.get('task_name', task.task_name)
     task.description = data.get('description', task.description)
+    task.category = data.get('category', task.category)
     task.assigned_to = data.get('assigned_to', task.assigned_to)
     task.priority = data.get('priority', task.priority)
+    if data.get('milestone_id') is not None:
+        task.milestone_id = data.get('milestone_id')
     if data.get('start_date'):
         task.start_date = datetime.strptime(data.get('start_date'), '%Y-%m-%d').date()
     if data.get('due_date'):
@@ -394,10 +458,22 @@ def update_task(id):
     task.status = data.get('status', task.status)
     if data.get('progress') is not None:
         task.progress = data.get('progress')
+    if data.get('estimated_cost') is not None:
+        task.estimated_cost = data.get('estimated_cost')
+    if data.get('actual_cost') is not None:
+        task.actual_cost = data.get('actual_cost')
+    task.dependencies = data.get('dependencies', task.dependencies)
     task.notes = data.get('notes', task.notes)
     
     db.session.commit()
     return jsonify({'message': 'Task updated successfully'})
+
+@main.route('/api/tasks/<int:id>', methods=['DELETE'])
+def delete_task(id):
+    task = Task.query.get_or_404(id)
+    db.session.delete(task)
+    db.session.commit()
+    return jsonify({'message': 'Task deleted successfully'})
 
 @main.route('/api/progress', methods=['GET'])
 def get_progress():
@@ -408,7 +484,42 @@ def get_progress():
         'task_name': p.task.task_name if p.task else None,
         'update_date': p.update_date.isoformat(),
         'progress_percentage': p.progress_percentage,
-        'status': p.status
+        'status': p.status,
+        'description': p.description,
+        'work_done': p.work_done,
+        'issues_encountered': p.issues_encountered,
+        'solutions': p.solutions,
+        'risks': p.risks,
+        'mitigation_measures': p.mitigation_measures,
+        'next_steps': p.next_steps,
+        'resources_used': p.resources_used,
+        'time_spent_hours': p.time_spent_hours,
+        'cost_incurred': p.cost_incurred,
+        'updated_by': p.updated_by,
+        'verified_by': p.verified_by,
+        'verification_date': p.verification_date.isoformat() if p.verification_date else None
+    } for p in progress_list])
+
+@main.route('/api/progress/task/<int:task_id>', methods=['GET'])
+def get_progress_by_task(task_id):
+    progress_list = Progress.query.filter_by(task_id=task_id).order_by(Progress.update_date.desc()).all()
+    return jsonify([{
+        'id': p.id,
+        'task_id': p.task_id,
+        'update_date': p.update_date.isoformat(),
+        'progress_percentage': p.progress_percentage,
+        'status': p.status,
+        'description': p.description,
+        'work_done': p.work_done,
+        'issues_encountered': p.issues_encountered,
+        'solutions': p.solutions,
+        'risks': p.risks,
+        'mitigation_measures': p.mitigation_measures,
+        'next_steps': p.next_steps,
+        'resources_used': p.resources_used,
+        'time_spent_hours': p.time_spent_hours,
+        'cost_incurred': p.cost_incurred,
+        'updated_by': p.updated_by
     } for p in progress_list])
 
 @main.route('/api/progress', methods=['POST'])
@@ -419,10 +530,18 @@ def create_progress():
         progress_percentage=data.get('progress_percentage'),
         status=data.get('status'),
         description=data.get('description'),
+        work_done=data.get('work_done'),
         issues_encountered=data.get('issues_encountered'),
         solutions=data.get('solutions'),
+        risks=data.get('risks'),
+        mitigation_measures=data.get('mitigation_measures'),
         next_steps=data.get('next_steps'),
-        updated_by=data.get('updated_by')
+        resources_used=data.get('resources_used'),
+        time_spent_hours=data.get('time_spent_hours', 0),
+        cost_incurred=data.get('cost_incurred', 0),
+        updated_by=data.get('updated_by'),
+        verified_by=data.get('verified_by'),
+        verification_date=datetime.strptime(data.get('verification_date'), '%Y-%m-%d').date() if data.get('verification_date') else None
     )
     db.session.add(progress)
     
@@ -431,9 +550,318 @@ def create_progress():
         task.progress = data.get('progress_percentage', task.progress)
         if data.get('status'):
             task.status = data.get('status')
+        if data.get('cost_incurred'):
+            task.actual_cost = task.actual_cost + data.get('cost_incurred')
     
     db.session.commit()
     return jsonify({'message': 'Progress created successfully', 'id': progress.id}), 201
+
+@main.route('/api/progress/<int:id>', methods=['GET'])
+def get_progress_detail(id):
+    progress = Progress.query.get_or_404(id)
+    return jsonify({
+        'id': progress.id,
+        'task_id': progress.task_id,
+        'update_date': progress.update_date.isoformat(),
+        'progress_percentage': progress.progress_percentage,
+        'status': progress.status,
+        'description': progress.description,
+        'work_done': progress.work_done,
+        'issues_encountered': progress.issues_encountered,
+        'solutions': progress.solutions,
+        'risks': progress.risks,
+        'mitigation_measures': progress.mitigation_measures,
+        'next_steps': progress.next_steps,
+        'resources_used': progress.resources_used,
+        'time_spent_hours': progress.time_spent_hours,
+        'cost_incurred': progress.cost_incurred,
+        'updated_by': progress.updated_by,
+        'verified_by': progress.verified_by,
+        'verification_date': progress.verification_date.isoformat() if progress.verification_date else None
+    })
+
+@main.route('/api/milestones', methods=['GET'])
+def get_milestones():
+    milestones = Milestone.query.all()
+    return jsonify([{
+        'id': m.id,
+        'customer_id': m.customer_id,
+        'customer_name': m.customer.name if m.customer else None,
+        'contract_id': m.contract_id,
+        'milestone_name': m.milestone_name,
+        'description': m.description,
+        'stage': m.stage,
+        'milestone_date': m.milestone_date.isoformat() if m.milestone_date else None,
+        'target_date': m.target_date.isoformat() if m.target_date else None,
+        'completed_date': m.completed_date.isoformat() if m.completed_date else None,
+        'status': m.status,
+        'importance': m.importance,
+        'is_reminder_enabled': m.is_reminder_enabled,
+        'reminder_days_before': m.reminder_days_before,
+        'notes': m.notes
+    } for m in milestones])
+
+@main.route('/api/milestones/customer/<int:customer_id>', methods=['GET'])
+def get_milestones_by_customer(customer_id):
+    milestones = Milestone.query.filter_by(customer_id=customer_id).order_by(Milestone.target_date).all()
+    return jsonify([{
+        'id': m.id,
+        'milestone_name': m.milestone_name,
+        'description': m.description,
+        'stage': m.stage,
+        'milestone_date': m.milestone_date.isoformat() if m.milestone_date else None,
+        'target_date': m.target_date.isoformat() if m.target_date else None,
+        'completed_date': m.completed_date.isoformat() if m.completed_date else None,
+        'status': m.status,
+        'importance': m.importance
+    } for m in milestones])
+
+@main.route('/api/milestones', methods=['POST'])
+def create_milestone():
+    data = request.json
+    milestone = Milestone(
+        customer_id=data.get('customer_id'),
+        contract_id=data.get('contract_id'),
+        milestone_name=data.get('milestone_name'),
+        description=data.get('description'),
+        stage=data.get('stage'),
+        milestone_date=datetime.strptime(data.get('milestone_date'), '%Y-%m-%d').date() if data.get('milestone_date') else None,
+        target_date=datetime.strptime(data.get('target_date'), '%Y-%m-%d').date() if data.get('target_date') else None,
+        status=data.get('status', 'pending'),
+        importance=data.get('importance', 'medium'),
+        is_reminder_enabled=data.get('is_reminder_enabled', True),
+        reminder_days_before=data.get('reminder_days_before', 3),
+        notes=data.get('notes')
+    )
+    db.session.add(milestone)
+    db.session.commit()
+    return jsonify({'message': 'Milestone created successfully', 'id': milestone.id}), 201
+
+@main.route('/api/milestones/<int:id>', methods=['GET'])
+def get_milestone(id):
+    milestone = Milestone.query.get_or_404(id)
+    return jsonify({
+        'id': milestone.id,
+        'customer_id': milestone.customer_id,
+        'contract_id': milestone.contract_id,
+        'milestone_name': milestone.milestone_name,
+        'description': milestone.description,
+        'stage': milestone.stage,
+        'milestone_date': milestone.milestone_date.isoformat() if milestone.milestone_date else None,
+        'target_date': milestone.target_date.isoformat() if milestone.target_date else None,
+        'completed_date': milestone.completed_date.isoformat() if milestone.completed_date else None,
+        'status': milestone.status,
+        'importance': milestone.importance,
+        'is_reminder_enabled': milestone.is_reminder_enabled,
+        'reminder_days_before': milestone.reminder_days_before,
+        'notes': milestone.notes
+    })
+
+@main.route('/api/milestones/<int:id>', methods=['PUT'])
+def update_milestone(id):
+    milestone = Milestone.query.get_or_404(id)
+    data = request.json
+    
+    milestone.milestone_name = data.get('milestone_name', milestone.milestone_name)
+    milestone.description = data.get('description', milestone.description)
+    milestone.stage = data.get('stage', milestone.stage)
+    if data.get('milestone_date'):
+        milestone.milestone_date = datetime.strptime(data.get('milestone_date'), '%Y-%m-%d').date()
+    if data.get('target_date'):
+        milestone.target_date = datetime.strptime(data.get('target_date'), '%Y-%m-%d').date()
+    if data.get('completed_date'):
+        milestone.completed_date = datetime.strptime(data.get('completed_date'), '%Y-%m-%d').date()
+    milestone.status = data.get('status', milestone.status)
+    milestone.importance = data.get('importance', milestone.importance)
+    if data.get('is_reminder_enabled') is not None:
+        milestone.is_reminder_enabled = data.get('is_reminder_enabled')
+    if data.get('reminder_days_before') is not None:
+        milestone.reminder_days_before = data.get('reminder_days_before')
+    milestone.notes = data.get('notes', milestone.notes)
+    
+    db.session.commit()
+    return jsonify({'message': 'Milestone updated successfully'})
+
+@main.route('/api/milestones/<int:id>', methods=['DELETE'])
+def delete_milestone(id):
+    milestone = Milestone.query.get_or_404(id)
+    db.session.delete(milestone)
+    db.session.commit()
+    return jsonify({'message': 'Milestone deleted successfully'})
+
+@main.route('/api/communications', methods=['GET'])
+def get_communications():
+    communications = Communication.query.all()
+    return jsonify([{
+        'id': c.id,
+        'customer_id': c.customer_id,
+        'customer_name': c.customer.name if c.customer else None,
+        'task_id': c.task_id,
+        'contract_id': c.contract_id,
+        'communication_type': c.communication_type,
+        'subject': c.subject,
+        'content': c.content,
+        'sender': c.sender,
+        'receiver': c.receiver,
+        'communication_date': c.communication_date.isoformat(),
+        'is_important': c.is_important,
+        'attachments': c.attachments,
+        'related_changes': c.related_changes,
+        'next_follow_up': c.next_follow_up.isoformat() if c.next_follow_up else None,
+        'notes': c.notes
+    } for c in communications])
+
+@main.route('/api/communications/customer/<int:customer_id>', methods=['GET'])
+def get_communications_by_customer(customer_id):
+    communications = Communication.query.filter_by(customer_id=customer_id).order_by(Communication.communication_date.desc()).all()
+    return jsonify([{
+        'id': c.id,
+        'communication_type': c.communication_type,
+        'subject': c.subject,
+        'content': c.content,
+        'sender': c.sender,
+        'receiver': c.receiver,
+        'communication_date': c.communication_date.isoformat(),
+        'is_important': c.is_important
+    } for c in communications])
+
+@main.route('/api/communications/task/<int:task_id>', methods=['GET'])
+def get_communications_by_task(task_id):
+    communications = Communication.query.filter_by(task_id=task_id).order_by(Communication.communication_date.desc()).all()
+    return jsonify([{
+        'id': c.id,
+        'communication_type': c.communication_type,
+        'subject': c.subject,
+        'content': c.content,
+        'sender': c.sender,
+        'receiver': c.receiver,
+        'communication_date': c.communication_date.isoformat(),
+        'is_important': c.is_important
+    } for c in communications])
+
+@main.route('/api/communications', methods=['POST'])
+def create_communication():
+    data = request.json
+    communication = Communication(
+        customer_id=data.get('customer_id'),
+        task_id=data.get('task_id'),
+        contract_id=data.get('contract_id'),
+        communication_type=data.get('communication_type'),
+        subject=data.get('subject'),
+        content=data.get('content'),
+        sender=data.get('sender'),
+        receiver=data.get('receiver'),
+        communication_date=datetime.strptime(data.get('communication_date'), '%Y-%m-%dT%H:%M:%S') if data.get('communication_date') else datetime.utcnow(),
+        is_important=data.get('is_important', False),
+        attachments=data.get('attachments'),
+        related_changes=data.get('related_changes'),
+        next_follow_up=datetime.strptime(data.get('next_follow_up'), '%Y-%m-%dT%H:%M:%S') if data.get('next_follow_up') else None,
+        notes=data.get('notes')
+    )
+    db.session.add(communication)
+    db.session.commit()
+    return jsonify({'message': 'Communication created successfully', 'id': communication.id}), 201
+
+@main.route('/api/communications/<int:id>', methods=['GET'])
+def get_communication(id):
+    communication = Communication.query.get_or_404(id)
+    return jsonify({
+        'id': communication.id,
+        'customer_id': communication.customer_id,
+        'task_id': communication.task_id,
+        'contract_id': communication.contract_id,
+        'communication_type': communication.communication_type,
+        'subject': communication.subject,
+        'content': communication.content,
+        'sender': communication.sender,
+        'receiver': communication.receiver,
+        'communication_date': communication.communication_date.isoformat(),
+        'is_important': communication.is_important,
+        'attachments': communication.attachments,
+        'related_changes': communication.related_changes,
+        'next_follow_up': communication.next_follow_up.isoformat() if communication.next_follow_up else None,
+        'notes': communication.notes
+    })
+
+@main.route('/api/progress/stats', methods=['GET'])
+def get_progress_stats():
+    from sqlalchemy import func
+    
+    total_tasks = Task.query.count()
+    completed_tasks = Task.query.filter_by(status='completed').count()
+    in_progress_tasks = Task.query.filter_by(status='in_progress').count()
+    pending_tasks = Task.query.filter_by(status='pending').count()
+    
+    avg_progress = db.session.query(func.avg(Task.progress)).scalar() or 0
+    
+    today = datetime.utcnow().date()
+    overdue_tasks = Task.query.filter(Task.due_date < today, Task.status != 'completed').count()
+    
+    upcoming_milestones = Milestone.query.filter(
+        Milestone.target_date >= today,
+        Milestone.target_date <= today + timedelta(days=7),
+        Milestone.status != 'completed'
+    ).count()
+    
+    return jsonify({
+        'total_tasks': total_tasks,
+        'completed_tasks': completed_tasks,
+        'in_progress_tasks': in_progress_tasks,
+        'pending_tasks': pending_tasks,
+        'avg_progress': round(avg_progress, 2),
+        'overdue_tasks': overdue_tasks,
+        'upcoming_milestones': upcoming_milestones
+    })
+
+@main.route('/api/progress/risks', methods=['GET'])
+def get_risk_summary():
+    high_risk_tasks = Task.query.filter(
+        Task.status == 'in_progress',
+        Task.progress < 50
+    ).all()
+    
+    risks = []
+    for task in high_risk_tasks:
+        latest_progress = Progress.query.filter_by(task_id=task.id).order_by(Progress.update_date.desc()).first()
+        risks.append({
+            'task_id': task.id,
+            'task_name': task.task_name,
+            'customer_name': task.customer.name if task.customer else None,
+            'progress': task.progress,
+            'status': task.status,
+            'due_date': task.due_date.isoformat() if task.due_date else None,
+            'priority': task.priority,
+            'latest_issue': latest_progress.issues_encountered if latest_progress else None
+        })
+    
+    return jsonify(risks)
+
+@main.route('/api/progress/gantt', methods=['GET'])
+def get_gantt_data():
+    customer_id = request.args.get('customer_id')
+    
+    query = Task.query
+    if customer_id:
+        query = query.filter_by(customer_id=int(customer_id))
+    
+    tasks = query.all()
+    
+    gantt_data = []
+    for task in tasks:
+        gantt_data.append({
+            'id': task.id,
+            'name': task.task_name,
+            'start': task.start_date.isoformat() if task.start_date else None,
+            'end': task.due_date.isoformat() if task.due_date else None,
+            'progress': task.progress,
+            'status': task.status,
+            'priority': task.priority,
+            'assigned_to': task.assigned_to,
+            'category': task.category,
+            'milestone_id': task.milestone_id
+        })
+    
+    return jsonify(gantt_data)
 
 @main.route('/api/payments', methods=['GET'])
 def get_payments():
